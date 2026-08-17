@@ -1,0 +1,268 @@
+.root {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+  min-height: 0;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+}
+.scene {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--dsw-alias-border-l2);
+}
+
+.canvas,
+.canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sceneHeader {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 10px 14px 10px 16px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--dsw-alias-bg-base) 94%, transparent), transparent);
+  pointer-events: none;
+}
+
+.sceneIdentity {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.sceneName {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sceneActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-layer-1);
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.iconButton {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+
+.error {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  overflow: hidden;
+  padding: 9px 12px;
+  border: 1px solid var(--dsw-alias-state-error-primary);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-state-error-primary);
+  font: var(--dsw-font-xs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.telemetry {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.panel {
+  padding: 14px 14px 18px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  margin-bottom: 10px;
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.panelHeader span {
+  overflow: hidden;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cameraGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.camera {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-base);
+}
+
+.camera:first-child:last-child,
+.camera:nth-child(3):last-child {
+  grid-column: 1 / -1;
+}
+
+.camera img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera figcaption {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deviceList {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--dsw-alias-border-l2);
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--dsw-alias-bg-base);
+}
+
+.deviceName {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deviceStatus {
+  flex: none;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.deviceStatus[data-state='online'],
+.deviceStatus[data-state='ready'],
+.deviceStatus[data-state='running'] {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.deviceStatus[data-state='error'],
+.deviceStatus[data-state='offline'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.empty {
+  margin: 18px 0;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xs-13);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .root {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .scene {
+    flex: none;
+    width: 100%;
+    height: clamp(300px, 48vh, 460px);
+    border-right: 0;
+    border-bottom: 1px solid var(--dsw-alias-border-l2);
+  }
+
+  .telemetry {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 440px) {
+  .cameraGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .camera:nth-child(n) {
+    grid-column: auto;
+  }
+}

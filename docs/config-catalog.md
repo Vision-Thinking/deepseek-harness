@@ -428,6 +428,24 @@ export interface Config {
 
 Source: [`packages/client/hmr/src/index.ts:31`](../packages/client/hmr/src/index.ts)
 
+<a id="deepseek-aidsh-client-ui-isaac-studio"></a>
+
+## `@deepseek-ai/dsh-client-ui-isaac-studio`
+
+Requires: `webServer`
+
+```ts config-catalog
+/** Host adapter configuration. */
+export interface Config {
+  /** Absolute HTTP(S) origin of the existing Isaac Studio service. */
+  upstreamUrl: string
+  /** Whether the plugin contributes Agent prompt and shell environment context. */
+  surfaceContext: boolean
+}
+```
+
+Source: [`packages/client/ui-isaac-studio/src/index.ts:21`](../packages/client/ui-isaac-studio/src/index.ts)
+
 <a id="deepseek-aidsh-code-runtime-worker-thread"></a>
 
 ## `@deepseek-ai/dsh-code-runtime-worker-thread`
