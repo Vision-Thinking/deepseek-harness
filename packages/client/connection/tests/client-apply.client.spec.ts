@@ -281,7 +281,7 @@ describe('connection client apply', () => {
     expect(sockets[0]?.readyState).toBe(FakeWebSocket.CLOSED)
   })
 
-  it('carries RPC calls without requiring secure-context randomUUID', async () => {
+  it('carries generic and typed RPC calls without requiring secure-context randomUUID', async () => {
     ;(globalThis as Win).location = { hostname: 'localhost', search: '' }
     vi.stubGlobal('crypto', {
       getRandomValues(bytes: Uint8Array) {
@@ -294,28 +294,47 @@ describe('connection client apply', () => {
     globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
       if (typeof init?.body !== 'string') throw new TypeError('expected a JSON string request body')
-      const body = JSON.parse(init.body) as { rpcId: string }
+      const body = JSON.parse(init.body) as { rpcId: string; method: string }
       seen.push({ url, body })
       return Response.json({
         type: 'server-response',
         rpcId: body.rpcId,
-        result: { ok: true, value: { ref: 'goal-1' } },
+        result: {
+          ok: true,
+          value: body.method === 'workspace.list'
+            ? { items: [], archivedSessionIds: [] }
+            : { ref: 'goal-1' },
+        },
       })
     }
     try {
       await expect(handle.rpc.call('/api', 'goals/create', { args: { agentId: 'agent-1' } }))
         .resolves.toEqual({ ok: true, value: { ref: 'goal-1' } })
+      await expect(handle.api.workspace.list({}))
+        .resolves.toEqual({
+          rpcId: '00000000-0000-4000-8000-000000000000',
+          result: { ok: true, value: { items: [], archivedSessionIds: [] } },
+        })
     } finally {
       globalThis.fetch = original
       vi.unstubAllGlobals()
     }
-    expect(seen).toHaveLength(1)
+    expect(seen).toHaveLength(2)
     expect(seen[0]?.url).toBe('http://dsh.internal/api/goals/create')
     expect(seen[0]?.body).toMatchObject({
       type: 'client-request',
       rpcId: '00000000-0000-4000-8000-000000000000',
       method: 'goals/create',
       payload: { args: { agentId: 'agent-1' } },
+    })
+    expect(seen[1]).toMatchObject({
+      url: 'http://dsh.internal/api/workspace.list',
+      body: {
+        type: 'client-request',
+        rpcId: '00000000-0000-4000-8000-000000000000',
+        method: 'workspace.list',
+        payload: {},
+      },
     })
   })
 
