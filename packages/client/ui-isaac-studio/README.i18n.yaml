@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-isaac-studio/README.md
-README.md: 1179a2c661b4dfb1a1a0b4c8a7f7b277f1aa3f27
-README.zh.md: abd9a3539753192915bfa212f26fc0d94c55e62b
+README.md: 69f5a0dd78f0b69cc57e8ff3016888cbd5245df7
+README.zh.md: cfd697ec863a582684292d088c13cf28ff096435

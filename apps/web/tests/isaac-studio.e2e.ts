@@ -172,6 +172,7 @@ describe('web e2e: optional Isaac Studio workbench', () => {
     const sceneEditSkill = await scaffold.ctx.skills.get('isaac-studio-edit-scene')
     expect(sceneEditSkill).toMatchObject({ provider: '@deepseek-ai/dsh-client-ui-isaac-studio' })
     expect(sceneEditSkill?.content).toContain('Never use Bash, Grep, Glob')
+    expect(sceneEditSkill?.content).toContain('never changes a failed check into a passed check')
     await seedSession(scaffold, await readFile(SESSION_FIXTURE, 'utf8'), SESSION_ID)
     browser = await chromium.launch()
     page = await newEnglishPage(browser)

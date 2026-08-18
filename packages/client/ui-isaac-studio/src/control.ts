@@ -44,7 +44,9 @@ async function studioJson(
   if (!response.ok || payload.ok === false) {
     const detail = typeof payload.reason === 'string'
       ? payload.reason
-      : typeof payload.message === 'string' ? payload.message : `${response.status} ${response.statusText}`
+      : typeof payload.message === 'string'
+        ? payload.message
+        : typeof payload.text === 'string' ? payload.text : `${response.status} ${response.statusText}`
     throw new Error(detail)
   }
   return payload

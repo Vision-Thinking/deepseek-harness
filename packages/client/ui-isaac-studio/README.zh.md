@@ -15,7 +15,7 @@ DSH_ISAAC_STUDIO_URL=http://127.0.0.1:8318 \
 
 ## Agent 场景编辑
 
-模型不需要持有 Studio 仓库副本，也不需要挂载场景目录。`isaac_scene_inspect` 同时读取 Studio 从 `scene.yaml` 得出的描述和 Three.js 预览所使用的精确几何信息；`isaac_scene_move` 与 `isaac_scene_set_param` 把持久修改交给 Studio 既有的受校验场景编辑层；`isaac_scene_check` 校验生成结果。Skill 强制执行“检查、计算、修改、校验、复查”的顺序，并明确禁止到 DSH 容器文件系统里搜索场景 YAML。
+模型不需要持有 Studio 仓库副本，也不需要挂载场景目录。`isaac_scene_inspect` 同时读取 Studio 从 `scene.yaml` 得出的描述和 Three.js 预览所使用的精确几何信息；`isaac_scene_move` 与 `isaac_scene_set_param` 把持久修改交给 Studio 既有的受校验场景编辑层；`isaac_scene_check` 校验生成结果。Skill 强制执行“检查、计算、修改、校验、复查”的顺序，并明确禁止到 DSH 容器文件系统里搜索场景 YAML。即使最终复查确认了目标几何关系，失败的检查仍然保持失败，而且 Studio 的原始诊断会被完整保留。当前 Studio 的支撑检查只识别传送带支撑，因此几何上有效的物体叠放会被明确报告为检查器能力限制，而不会被悄悄宣称为通过或为了消除错误而移回传送带。
 
 插件只开放两类持久场景修改：移动或旋转一个已有实例，以及修改一个已声明的标量参数。它不开放创建、删除、直接编辑 YAML 或生成文件、任意 Studio 写请求以及机器人点动。每次真值修改都必须来自用户明确请求。修改完成后，Agent 会报告最终 transform 或参数，并提醒用户 Three.js 预览已经变化，但 Isaac Sim 仍需明确重新载入才能同步。
 

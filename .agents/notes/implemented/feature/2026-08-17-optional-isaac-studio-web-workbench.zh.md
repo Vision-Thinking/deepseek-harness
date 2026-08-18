@@ -14,7 +14,7 @@ Isaac Sim 操作人员需要在同一个 DSH 浏览器会话中使用 Agent 对�
 
 Host 端把 `/isaac-studio` 挂载为同源代理，允许读取，以及只发往 `/api/load` 和 `/api/reset` 的经过 schema 校验与大小限制的 JSON `POST`。它仅转发少量允许的请求 header，剥离逐跳响应 header，不经缓冲地传输 MJPEG，拒绝其他所有写操作，并在卸载时中止仍保留的上游请求。该端同时提供模型环境说明、`DSH_ISAAC_STUDIO_URL`、六个 Agent tools，以及 runtime skill `isaac-studio-edit-scene`。
 
-该 skill 把 Studio 定义为场景权威来源，并禁止使用 Bash、Grep、Glob 或文件系统搜索在 DSH 容器中查找场景 YAML。`isaac_scene_inspect` 会把 Studio 的 `scene_describe` 结果和精确的 Three.js 预览 payload 合并。Agent 能执行的持久真值修改只有 `scene_move` 与 `scene_set_param`，在 DSH 中分别包装成 `isaac_scene_move` 与 `isaac_scene_set_param`；创建或删除实例、直接编辑源文件、任意 Studio 写入和点动都仍不可用。工作流要求依次检查、计算坐标、执行一次受限修改、运行 `isaac_scene_check`，最后再次检查。Tool 描述和 prompt policy 要求用户明确表达意图，最终回复还必须区分已经更新的 Three.js 真值与仍需重新载入的 Isaac Sim stage。
+该 skill 把 Studio 定义为场景权威来源，并禁止使用 Bash、Grep、Glob 或文件系统搜索在 DSH 容器中查找场景 YAML。`isaac_scene_inspect` 会把 Studio 的 `scene_describe` 结果和精确的 Three.js 预览 payload 合并。Agent 能执行的持久真值修改只有 `scene_move` 与 `scene_set_param`，在 DSH 中分别包装成 `isaac_scene_move` 与 `isaac_scene_set_param`；创建或删除实例、直接编辑源文件、任意 Studio 写入和点动都仍不可用。工作流要求依次检查、计算坐标、执行一次受限修改、运行 `isaac_scene_check`，最后再次检查。只有无错误且明确报告成功的检查结果才算通过；当业务检查失败但仍使用 HTTP 200 时，Host 适配器会保留 Studio 的诊断文本，最终几何检查不能替代这个失败结果。对于与预览几何一致的有意物体叠放，如果 Studio 只识别传送带的物体支撑检查拒绝该结果，Agent 会保留叠放并报告检查器限制，而不是宣称检查成功。Tool 描述和 prompt policy 要求用户明确表达意图，最终回复还必须区分已经更新的 Three.js 真值与仍需重新载入的 Isaac Sim stage。
 
 浏览器端注册一个 session scope 的 `conversation.view` 配置项。与 React 无关的 snapshot runtime 会校验并联接 `/api/scenes`、`/api/scene/<name>`、`/api/run/cameras`、`/api/run/state` 和 `/api/load`，React 通过 slot hook 适配器接收这些状态与载入/重置命令。Runtime 对确定性的编译场景 payload 计算指纹，在真值变化后保持“需要重新载入”状态，只在一次新的匹配载入成功后清除。重置恢复最近一次载入的 stage，不会声称包含之后的真值修改。
 

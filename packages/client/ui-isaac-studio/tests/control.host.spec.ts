@@ -109,6 +109,18 @@ describe('Isaac Studio Agent commands', () => {
     ])
   })
 
+  it('preserves the diagnostic text from an HTTP 200 Studio check failure', async () => {
+    const upstream = await listen((_req, res) => {
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify({
+        ok: false,
+        text: 'FAIL [object-support] `red` is above the belt',
+      }))
+    })
+    await expect(checkIsaacScene(upstream, 'cell-a', new AbortController().signal))
+      .rejects.toThrow('FAIL [object-support] `red` is above the belt')
+  })
+
   it('rejects malformed transforms before contacting Studio', async () => {
     let contacted = false
     const upstream = await listen((_req, res) => { contacted = true; res.end() })
