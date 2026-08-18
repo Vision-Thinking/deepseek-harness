@@ -1,0 +1,6 @@
+# Enable the optional row already declared by the dsh-web-app profile.
+- id: ui-isaac-studio
+  disabled: false
+  config:
+    upstreamUrl: !!js process.env.DSH_ISAAC_STUDIO_URL ?? 'http://127.0.0.1:8318'
+    surfaceContext: true

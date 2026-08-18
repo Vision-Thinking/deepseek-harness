@@ -273,6 +273,16 @@
     - id: ui-trajectory
       name: '@deepseek-ai/dsh-client-ui-trajectory'
 
+    # Optional Isaac Studio workbench. A deployment enables this row with the
+    # package's enable.patch.yml; absent that patch, no proxy, prompt context,
+    # browser bundle, polling runtime, tab, canvas, or camera stream is loaded.
+    - id: ui-isaac-studio
+      name: '@deepseek-ai/dsh-client-ui-isaac-studio'
+      disabled: true
+      config:
+        upstreamUrl: http://127.0.0.1:8318
+        surfaceContext: true
+
 # ── the agent plane moves behind agent presets ─────────────────────────────
 #
 # Every row below composes what ONE agent contributes to the host registries:

@@ -1,0 +1,24 @@
+- main:
+  - region "Scene":
+    - text: Scene
+    - strong: cell-a
+    - text: Live
+    - button "Load":
+      - img
+      - text: Load
+    - button "Reset":
+      - img
+      - text: Reset
+    - tooltip "Restore the initial state from the most recent load"
+    - button "Refresh Studio data":
+      - img
+    - status: Isaac Sim was restored to the initial state from its most recent load.
+  - complementary:
+    - region "ROS 2 cameras":
+      - heading "ROS 2 cameras" [level=2]
+      - text: "0"
+      - paragraph: No camera streams
+    - region "Device status":
+      - heading "Device status" [level=2]
+      - text: Updated just now
+      - paragraph: No device telemetry
