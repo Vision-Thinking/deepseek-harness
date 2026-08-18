@@ -9,6 +9,7 @@ import { inflateSync } from 'node:zlib'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
+import type {} from '@deepseek-ai/dsh-skill'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -162,8 +163,15 @@ describe('web e2e: optional Isaac Studio workbench', () => {
     process.env.DSH_ISAAC_STUDIO_URL = `http://127.0.0.1:${(studio.address() as AddressInfo).port}`
 
     scaffold = await launchWebScaffold({ extraOverlayPath: OVERLAY })
+    expect(scaffold.ctx.tools.get('isaac_scene_inspect')).toBeDefined()
+    expect(scaffold.ctx.tools.get('isaac_scene_move')).toBeDefined()
+    expect(scaffold.ctx.tools.get('isaac_scene_set_param')).toBeDefined()
+    expect(scaffold.ctx.tools.get('isaac_scene_check')).toBeDefined()
     expect(scaffold.ctx.tools.get('isaac_sim_load')).toBeDefined()
     expect(scaffold.ctx.tools.get('isaac_sim_reset')).toBeDefined()
+    const sceneEditSkill = await scaffold.ctx.skills.get('isaac-studio-edit-scene')
+    expect(sceneEditSkill).toMatchObject({ provider: '@deepseek-ai/dsh-client-ui-isaac-studio' })
+    expect(sceneEditSkill?.content).toContain('Never use Bash, Grep, Glob')
     await seedSession(scaffold, await readFile(SESSION_FIXTURE, 'utf8'), SESSION_ID)
     browser = await chromium.launch()
     page = await newEnglishPage(browser)

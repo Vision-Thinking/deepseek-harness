@@ -9,13 +9,15 @@
     "src/control.ts",
     "src/index.ts",
     "src/invariant.ts",
-    "src/proxy.ts"
+    "src/proxy.ts",
+    "src/skill.ts"
   ],
   "references": [
     { "path": "../../../vendor/cordis" },
     { "path": "../../../vendor/schemastery" },
     { "path": "../../core/system-prompt" },
     { "path": "../../core/tools" },
+    { "path": "../../skill/skill" },
     { "path": "../../host/webserver" },
     { "path": "../../runtime-diagnostics/invariants" },
     { "path": "../../shell/shell-env" }

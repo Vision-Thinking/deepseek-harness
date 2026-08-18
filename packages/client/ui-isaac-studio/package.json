@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-isaac-studio",
-  "description": "Isaac Studio conversation view with a Three.js scene, ROS camera streams, and read-only runtime telemetry",
+  "description": "Isaac Studio workbench with Three.js truth editing, ROS camera streams, and runtime telemetry",
   "version": "0.1.0-rc.5",
   "publishConfig": {
     "access": "public"
@@ -59,6 +59,7 @@
     "@deepseek-ai/dsh-host-webserver": "workspace:^",
     "@deepseek-ai/dsh-invariants": "workspace:^",
     "@deepseek-ai/dsh-shell-env": "workspace:^",
+    "@deepseek-ai/dsh-skill": "workspace:^",
     "@deepseek-ai/dsh-system-prompt": "workspace:^",
     "@deepseek-ai/dsh-tools": "workspace:^",
     "react": "^18.2.0"
@@ -73,6 +74,7 @@
     "@deepseek-ai/dsh-host-webserver": "workspace:^",
     "@deepseek-ai/dsh-invariants": "workspace:^",
     "@deepseek-ai/dsh-shell-env": "workspace:^",
+    "@deepseek-ai/dsh-skill": "workspace:^",
     "@deepseek-ai/dsh-system-prompt": "workspace:^",
     "@deepseek-ai/dsh-tools": "workspace:^",
     "@types/node": "^24.0.0",
