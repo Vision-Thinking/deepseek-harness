@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-17-optional-isaac-studio-web-workbench.md
-2026-08-17-optional-isaac-studio-web-workbench.md: 5f14ba39e490aea3b420f8c21e8383dd0e050885
-2026-08-17-optional-isaac-studio-web-workbench.zh.md: e23d281d07a49ed20f7e3244d85422756740b0fe
+2026-08-17-optional-isaac-studio-web-workbench.md: 3878ffe26652c9f1b6490b2e9422b1f53cf914d5
+2026-08-17-optional-isaac-studio-web-workbench.zh.md: f9216df80257e0af16d31b52b8b981f8c9b4533f

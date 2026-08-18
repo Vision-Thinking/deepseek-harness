@@ -446,7 +446,7 @@ export interface Config {
 }
 ```
 
-来源：[`packages/client/ui-isaac-studio/src/index.ts:21`](../packages/client/ui-isaac-studio/src/index.ts)
+来源：[`packages/client/ui-isaac-studio/src/index.ts:23`](../packages/client/ui-isaac-studio/src/index.ts)
 
 <a id="deepseek-aidsh-code-runtime-worker-thread"></a>
 

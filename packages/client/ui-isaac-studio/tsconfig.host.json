@@ -6,6 +6,7 @@
     "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
   },
   "files": [
+    "src/control.ts",
     "src/index.ts",
     "src/invariant.ts",
     "src/proxy.ts"
@@ -14,6 +15,7 @@
     { "path": "../../../vendor/cordis" },
     { "path": "../../../vendor/schemastery" },
     { "path": "../../core/system-prompt" },
+    { "path": "../../core/tools" },
     { "path": "../../host/webserver" },
     { "path": "../../runtime-diagnostics/invariants" },
     { "path": "../../shell/shell-env" }

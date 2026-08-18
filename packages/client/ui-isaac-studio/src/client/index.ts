@@ -25,6 +25,8 @@ export function apply(ctx: Context): void {
     inject: (): IsaacStudioViewInjected => ({
       hooks: { studio: runtime.store },
       refresh: () => runtime.refresh(),
+      loadScene: () => runtime.loadScene(),
+      resetScene: () => runtime.resetScene(),
     }),
   }, IsaacStudioView))
 }

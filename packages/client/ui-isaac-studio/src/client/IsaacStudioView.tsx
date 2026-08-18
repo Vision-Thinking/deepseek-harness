@@ -5,7 +5,7 @@ import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/clie
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-runtime/client'
 import {
-  Button, IconRefreshOutline16, StateDot, Tooltip,
+  Button, IconPlayOutline16, IconRefreshOutline16, StateDot, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { IsaacStudioState, StudioScene } from './types.ts'
 import type { IsaacStudioKey } from './locales.ts'
@@ -15,6 +15,8 @@ import css from './IsaacStudioView.module.css'
 export interface IsaacStudioViewInjected {
   hooks: { studio: SnapshotStore<IsaacStudioState> }
   refresh: () => Promise<void>
+  loadScene: () => Promise<void>
+  resetScene: () => Promise<void>
 }
 
 function SceneCanvas({ scene }: { scene: StudioScene | null }) {
@@ -41,9 +43,17 @@ function statusLabel(status: IsaacStudioState['status'], t: (key: IsaacStudioKey
 
 /** Render the Studio tab from one injected observable and command face. */
 export function IsaacStudioView({
-  useStudio, refresh, t,
+  useStudio, refresh, loadScene, resetScene, t,
 }: ConvViewProps & InjectFace<IsaacStudioViewInjected> & PropsLocale<'isaac-studio'>) {
   const state = useStudio(value => value)
+  const busy = state.operation !== 'idle' || state.load.active
+  let notice: { kind: 'error' | 'warning' | 'success'; text: string } | null = null
+  if (state.error === null) {
+    if (state.operationError !== null) notice = { kind: 'error', text: state.operationError }
+    else if (state.reloadRequired) notice = { kind: 'warning', text: t('reloadRequired') }
+    else if (state.operationResult === 'loaded') notice = { kind: 'success', text: t('loaded') }
+    else if (state.operationResult === 'reset') notice = { kind: 'success', text: t('resetDone') }
+  }
   return (
     <main className={css.root} data-studio-status={state.status}>
       <section className={css.scene} aria-label={t('scene')}>
@@ -58,19 +68,50 @@ export function IsaacStudioView({
               <StateDot state={state.status === 'online' ? 'done' : state.status === 'offline' ? 'error' : 'ongoing'} />
               {statusLabel(state.status, t)}
             </span>
+            <Button
+              size="sm"
+              variant={state.reloadRequired ? 'primary' : 'outline'}
+              className={css.actionButton}
+              disabled={busy || !state.load.enabled || state.activeScene === null}
+              onClick={() => { void loadScene() }}
+              icon={<IconPlayOutline16 />}
+            >
+              {state.operation === 'loading' || state.load.active
+                ? t('loadingScene')
+                : state.reloadRequired ? t('reloadScene') : t('loadScene')}
+            </Button>
+            <Tooltip label={() => t('resetHint')} side="bottom">
+              <span className={css.actionTooltip}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className={css.actionButton}
+                  disabled={busy || state.status !== 'online' || state.runningScenes.length === 0}
+                  onClick={() => { void resetScene() }}
+                  icon={<IconRefreshOutline16 />}
+                >
+                  {state.operation === 'resetting' ? t('resetting') : t('resetScene')}
+                </Button>
+              </span>
+            </Tooltip>
             <Tooltip label={() => t('refresh')} side="bottom">
-              <Button
-                size="sm"
-                variant="toolbar"
-                className={css.iconButton}
-                aria-label={t('refresh')}
-                onClick={() => { void refresh() }}
-                icon={<IconRefreshOutline16 />}
-              />
+              <span className={css.actionTooltip}>
+                <Button
+                  size="sm"
+                  variant="toolbar"
+                  className={css.iconButton}
+                  aria-label={t('refresh')}
+                  onClick={() => { void refresh() }}
+                  icon={<IconRefreshOutline16 />}
+                />
+              </span>
             </Tooltip>
           </div>
         </header>
         {state.error !== null ? <div className={css.error}>{state.error}</div> : null}
+        {notice !== null
+          ? <div className={css.notice} data-kind={notice.kind} role="status">{notice.text}</div>
+          : null}
       </section>
 
       <aside className={css.telemetry}>

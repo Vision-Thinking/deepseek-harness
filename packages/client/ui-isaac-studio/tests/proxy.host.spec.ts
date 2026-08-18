@@ -4,7 +4,7 @@ import { createServer, type RequestListener } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  createReadOnlyProxy, normalizeUpstream, resolveProxyTarget,
+  createStudioProxy, normalizeUpstream, resolveProxyTarget,
 } from '../src/proxy.ts'
 
 const closers: Array<() => Promise<void>> = []
@@ -44,7 +44,7 @@ describe('Studio proxy targets', () => {
   })
 })
 
-describe('Studio read-only proxy', () => {
+describe('Studio bounded proxy', () => {
   it('carries GET response status, content type, and query without forwarding arbitrary headers', async () => {
     const upstream = await listen((req, res) => {
       expect(req.url).toBe('/api/state?detail=1')
@@ -52,7 +52,7 @@ describe('Studio read-only proxy', () => {
       res.writeHead(206, { 'content-type': 'application/json', connection: 'close' })
       res.end('{"ok":true}')
     })
-    const proxy = createReadOnlyProxy(normalizeUpstream(upstream.url))
+    const proxy = createStudioProxy(normalizeUpstream(upstream.url))
     const outer = await listen(proxy.handler)
     closers.push(async () => { proxy.dispose() })
     const response = await fetch(`${outer.url}/isaac-studio/api/state?detail=1`, {
@@ -66,7 +66,7 @@ describe('Studio read-only proxy', () => {
   it('rejects mutation methods without contacting Studio', async () => {
     let contacted = false
     const upstream = await listen((_req, res) => { contacted = true; res.end() })
-    const proxy = createReadOnlyProxy(normalizeUpstream(upstream.url))
+    const proxy = createStudioProxy(normalizeUpstream(upstream.url))
     const outer = await listen(proxy.handler)
     closers.push(async () => { proxy.dispose() })
     const response = await fetch(`${outer.url}/isaac-studio/api/run/reset`, { method: 'POST' })
@@ -75,11 +75,53 @@ describe('Studio read-only proxy', () => {
     expect(contacted).toBe(false)
   })
 
+  it('forwards only validated load and reset JSON commands', async () => {
+    const received: Array<{ url: string | undefined; body: string }> = []
+    const upstream = await listen((req, res) => {
+      let body = ''
+      req.setEncoding('utf8')
+      req.on('data', (chunk: string) => { body += chunk })
+      req.on('end', () => {
+        received.push({ url: req.url, body })
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end('{"ok":true}')
+      })
+    })
+    const proxy = createStudioProxy(normalizeUpstream(upstream.url))
+    const outer = await listen(proxy.handler)
+    closers.push(async () => { proxy.dispose() })
+    const load = await fetch(`${outer.url}/isaac-studio/api/load`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: '{"scene":" cell-a "}',
+    })
+    const reset = await fetch(`${outer.url}/isaac-studio/api/reset`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
+    })
+    expect([load.status, reset.status]).toEqual([200, 200])
+    expect(received).toEqual([
+      { url: '/api/load', body: '{"scene":"cell-a"}' },
+      { url: '/api/reset', body: '{}' },
+    ])
+  })
+
+  it('rejects malformed command bodies before contacting Studio', async () => {
+    let contacted = false
+    const upstream = await listen((_req, res) => { contacted = true; res.end() })
+    const proxy = createStudioProxy(normalizeUpstream(upstream.url))
+    const outer = await listen(proxy.handler)
+    closers.push(async () => { proxy.dispose() })
+    const response = await fetch(`${outer.url}/isaac-studio/api/load`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"other":true}',
+    })
+    expect(response.status).toBe(400)
+    expect(contacted).toBe(false)
+  })
+
   it('returns a bounded 502 response when Studio is unavailable', async () => {
     const probe = await listen((_req, res) => { res.end() })
     const unavailable = normalizeUpstream(probe.url)
     await closers.pop()?.()
-    const proxy = createReadOnlyProxy(unavailable)
+    const proxy = createStudioProxy(unavailable)
     const outer = await listen(proxy.handler)
     closers.push(async () => { proxy.dispose() })
     const response = await fetch(`${outer.url}/isaac-studio/api/state`)
